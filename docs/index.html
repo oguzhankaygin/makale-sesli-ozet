@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#125344">
+<title>Makale Sesli Özet</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon.svg">
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="app.js"></script>
+<header><div class="satir"><img src="ikon.svg" width="42" height="42" alt=""><strong>Makale Sesli Özet</strong></div>
+<button id="tema">Koyu tema</button></header>
+<main>
+<div id="girdi">
+<h1>Makaleni dinle</h1>
+<p>Türkçe notlarını doğrudan dinle veya kendi Claude hesabınla sınava yönelik bir Türkçe anlatım hazırla.</p>
+<p class="bilgi"><b>Bu araç neyi yapmaz?</b> PDF okumaz, ses dosyası üretmez, makalenin doğruluğunu denetlemez.</p>
+<section>
+<div class="satir"><h2><label for="metin">Makale veya notlar</label></h2>
+<button id="ornek">Örnek makale</button></div>
+<textarea autocomplete="off" spellcheck="false" rows="9" id="metin" placeholder="PDF’ten seçtiğin metni veya ders notlarını buraya yapıştır."></textarea>
+<div class="satir"><button class="ana" id="hazirla">Ön hazırlık →</button>
+<button id="sec">Dosya seç</button><input hidden type="file" id="dosya" accept=".txt,.md"><span>.txt veya .md</span></div>
+<p role="status" id="temizlik"></p>
+</section>
+<section id="analiz" hidden>
+<h2 tabindex="-1" id="on">Ön hazırlık</h2>
+<p id="sureler"></p>
+<details><summary id="liste"></summary><div id="bolumler"></div></details>
+<p><b>Sık terimler</b><br><span id="terimler"></span></p>
+<p><b>Şekil ve tablolar</b><br><span id="sekiller"></span></p>
+<div class="satir"><button id="dogrudan" class="ana">Claude’suz dinle</button><button id="ozet">Claude ile özetle</button></div>
+<p role="status" id="secim"></p>
+</section>
+<section hidden id="claude">
+<h2 tabindex="-1" id="istemBaslik">Türkçe anlatım hazırla</h2>
+<p>İstemi kendi hesabına gönder. Her parçanın yanıtını ayrı ayrı doğrula. Seçimi veya ayarları değiştirmek parçaları sıfırlar.</p>
+<div class="satir">
+<label>Süre <select id="sure"><option value="5">5 dk</option><option value="8">8 dk</option></select></label>
+<label>Düzey <select id="duzey"><option value="lise">Lise</option><option selected value="lisans">Lisans</option><option value="lisansustu">Lisansüstü</option></select></label>
+<label>Parça <select id="parca"></select></label></div>
+<p id="yol"></p>
+<div class="satir"><button id="ac" class="ana">Claude’da aç ↗</button><button id="kopyala">İstemi kopyala</button>
+<button id="demo" hidden>Örnek yanıtı yükle</button></div>
+<p role="status" id="pano"></p>
+<textarea autocomplete="off" spellcheck="false" id="istem" hidden readonly rows="6" aria-label="Kopyalanacak istem"></textarea>
+<label for="yanit">Claude yanıtı</label>
+<textarea autocomplete="off" spellcheck="false" id="yanit" rows="6" placeholder="JSON yanıtını buraya yapıştır."></textarea>
+<button id="dogrula" class="ana">Yanıtı doğrula</button>
+<p role="status" id="sonuc"></p>
+</section>
+</div>
+<section hidden id="dinle">
+<h2 id="ad" tabindex="-1"></h2>
+<p id="uyari" role="status"></p>
+<div class="satir"><label>Ses <select id="ses"></select></label>
+<label>Hız <select id="hiz"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select> ×</label></div>
+<div class="satir" id="kontrol">
+<button id="geri">← Önceki</button><button class="ana" id="oynat">Oynat</button>
+<button id="bekle">Duraklat</button><button id="dur">Durdur</button><button id="ileri">Sonraki →</button></div>
+<progress id="ilerleme" aria-label="Dinleme ilerlemesi"></progress>
+<p role="status" aria-live="polite" id="durum"></p>
+<div id="okuma" tabindex="0" aria-label="Anlatım metni"></div>
+<h3>Dinleme planı</h3><ol id="plan"></ol>
+<div class="satir"><button id="indir" class="ana">Markdown indir</button><button id="kopya">Markdown kopyala</button><button id="yazdir">Yazdır</button></div>
+<p role="status" id="cikti"></p>
+<textarea autocomplete="off" spellcheck="false" hidden readonly rows="6" id="md" aria-label="Kopyalanacak Markdown"></textarea>
+</section>
+<footer>
+<div class="satir"><label><input type="checkbox" id="sakla"> Bu cihazda sakla</label><button id="sil">Verilerimi sil</button></div>
+<p>Yalnızca son doğrulanmış anlatım, hız ve ses adı saklanır. Doğrudan okunan kaynak metin kaydedilmez. Claude’a yalnız paylaşma iznin olan metni gönder.</p>
+<p role="status" id="kayit"></p>
+<p>Yalnız kişisel çalışma için; makale metnini ve üretilen anlatımı yeniden yayımlama.</p>
+</footer>
+</main>
+</html>
