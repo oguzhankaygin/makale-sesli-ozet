@@ -36,6 +36,7 @@ Kaynak, istemler ve yanıtlar bellekte işlenir. **Bu cihazda sakla** açıkken 
 
 ## Gerekli bilgiler
 
+- Kullanıcıdan istenen: gerçek bir telefonda (Android Chrome ve iPhone Safari) Türkçe sesin bulunup bulunmadığını ve uzun bölümlerin kesilmeden okunduğunu deneyip bildirin; geliştirme ortamında yalnızca sahte ses motoruyla denendi.
 - GitHub Pages yayın kaynağı ana dalın `docs/` dizinidir. Derleme gerekmez. ES modülleri ve servis çalışanı için HTTPS veya yerel geliştirmede localhost kullan. Dosyayı doğrudan açmak yeterli değildir.
 - Test ortamı Node.js 22. `npm test` ile testleri, `for f in docs/*.js docs/lib/*.js tests/*.js; do node --check "$f" || exit 1; done` ile sözdizimini kontrol et.
 - Saf metin işleme ve kuyruk kodu `docs/lib/`, DOM ve Web Speech bağlantıları `docs/app.js` içindedir. Uygulama dosyaları değiştikçe `docs/sw.js` önbellek sürümünü artır ve dosya listesini güncelle.
