@@ -1,3 +1,4 @@
+import {makaleDosyasiOku,METIN_SINIRI} from './lib/makale-dosya.js'
 import {temizle} from './lib/temizle.js'
 import {bolumle} from './lib/bolumler.js'
 import {analiz} from './lib/analiz.js'
@@ -31,7 +32,9 @@ const anahtar='makale-sesli-ozet'
 const hiz=()=>Number(al('hiz').value)
 const dakika=()=>Number(al('sure').value)
 const parca=()=>Number(al('parca').value)
+let okumaSirasi=0, pdf=false
 function sifirla() {
+  okumaSirasi++
   al('analiz').hidden=al('claude').hidden=true
   yaz('temizlik','')
   kaynak=''
@@ -49,21 +52,33 @@ al('dosya').onchange=async e=>{
   const f=e.target.files[0]
   if (!f) return
   e.target.value=''
+  if (al('metin').value && !confirm('Mevcut metin seçtiğin dosyayla değiştirilsin mi?')) return
+  const sira=++okumaSirasi
+  yaz('temizlik','Dosya okunuyor…')
   try {
-    if (!/\.(txt|md)$/i.test(f.name)) throw Error()
-    al('metin').value=await f.text()
+    const sonuc=await makaleDosyasiOku(f)
+    if (sira!==okumaSirasi) return
+    al('metin').value=sonuc.metin
+    pdf=sonuc.tur==='pdf'
     hazirla()
-  } catch { yaz('temizlik','Dosya okunamadı. UTF-8 .txt veya .md seç.') }
+    const bilgi=[]
+    if (sonuc.atlananSayfa) bilgi.push(sonuc.atlananSayfa+' sayfa atlandı.')
+    if (sonuc.kisaltildi) bilgi.push('Metin '+METIN_SINIRI.toLocaleString('tr')+' karaktere kısaltıldı.')
+    if (bilgi.length) yaz('temizlik',bilgi.join(' ')+' '+al('temizlik').textContent)
+  } catch (hata) {
+    if (sira===okumaSirasi) yaz('temizlik',hata.message)
+  }
 }
-al('ornek').onclick=()=>{ al('metin').value=makale; hazirla() }
+al('ornek').onclick=()=>{ pdf=false; al('metin').value=makale; hazirla() }
 al('hazirla').onclick=hazirla
 function hazirla() {
   sifirla()
-  const t=temizle(al('metin').value)
+  // PDF'ten gelen (sonradan düzenlenmiş olsa da) metin, sayı satırlarını koruyan PDF kipinde temizlenir.
+  const t=temizle(al('metin').value,{pdf})
   kaynak=t.metin
   bolumler=bolumle(kaynak)
   if (!bolumler.length) return yaz('temizlik','Önce makale veya notlarını ekle.')
-  yaz('temizlik',t.tire+' satır sonu tirelemesi düzeltildi. '+t.tekrar+' tekrarlı satır ve '+t.sayfa+' sayfa numarası kaldırıldı. '+t.harf+' bitişik harf düzeltildi, '+t.birlesen+' satır birleştirildi.')
+  yaz('temizlik',pdf ? 'PDF metni temizlendi.' : t.tire+' satır sonu tirelemesi düzeltildi. '+t.tekrar+' tekrarlı satır ve '+t.sayfa+' sayfa numarası kaldırıldı. '+t.harf+' bitişik harf düzeltildi, '+t.birlesen+' satır birleştirildi.')
   al('analiz').hidden=false
   al('demo').hidden=al('metin').value!==makale
   yaz('bolumler','')
@@ -251,6 +266,8 @@ al('indir').onclick=()=>{
 }
 al('yazdir').onclick=()=>window.print()
 al('sil').onclick=()=>{
+  pdf=false
+  okumaSirasi++
   al('sakla').checked=false
   kaydet()
   oynaticiApi?.durdur()

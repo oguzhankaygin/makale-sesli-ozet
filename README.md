@@ -13,7 +13,13 @@
 
 ## Kendi metninle çalışma
 
-PDF'ten metni seçip yapıştırın. Uygulama PDF dosyası açmaz veya görüntülerden metin tanımaz. UTF-8 kodlu `.txt` ve `.md` dosyalarını da seçebilirsin. **Ön hazırlık** satır sonu tirelerini, bitişik harfleri, sayfa numaralarını, en az üç kez tekrarlanan kısa satırları ve satır kırılmalarını temizler.
+Metni yapıştırabilir veya PDF, Word (`.docx`), UTF-8 `.txt` ya da `.md` dosyası seçebilirsin. Tarayıcı dosyayı cihazında okur. Taranmış görüntüler için metin tanıma yapılmaz. Parolalı PDF için parolasız bir kopya, eski `.doc` için `.docx` gerekir.
+
+Dosya sınırı 20 MB’tır. Word belgesinin açılmış ana XML içeriği de en fazla 20 MB olabilir. PDF’in ilk 60 sayfası okunur. Dosyadan aktarılan metin 200.000 karakterle sınırlıdır. Atlanan sayfalar ve kısaltma ekranda bildirilir.
+
+PDF.js 4.10.38 ([Apache-2.0 lisansı](docs/lib/vendor/pdfjs-LICENSE)) ilk PDF açılışında yüklenir. İlk kullanımda çevrimiçi ol. Tarayıcı iki modülü de önbelleğe aldıktan sonra PDF’leri çevrimdışı açabilirsin.
+
+**Ön hazırlık** satır sonu tirelerini, bitişik harfleri, sayfa numaralarını, en az üç kez tekrarlanan kısa satırları ve satır kırılmalarını temizler. PDF’te sayfa numarası ve tekrarlı üst/alt bilgi yalnızca en az altı satırlı sayfaların ilk ve son ikişer satırında aranır.
 
 - **Claude’suz dinle** seçili bölümleri olduğu gibi okur. Bu yol çeviri veya otomatik özet üretmez.
 - **Claude ile özetle** altında süreyi ve düzeyi seç. Beş dakika için yaklaşık 700, sekiz dakika için yaklaşık 1.100 sözcük hedeflenir. İstemi gözden geçirmek için panoya kopyalayabilirsin.

@@ -74,6 +74,32 @@ test('arayüz bağlantıları, yerel ses, pano yedeği ve saklama izni',async()=
   assert.match(ui.sonuc.textContent,/2\/2 parça/)
   const a=JSON.parse([...kayit.values()][0])
   assert.deepEqual(a.bolumler.map(b=>b.baslik),['Kısım 0','Kısım 1'])
+  const sec=f=>ui.dosya.onchange({target:{files:[f]}})
+  globalThis.confirm=()=>false
+  await sec(new File(['İptal.'],'iptal.md'))
+  assert.ok(ui.metin.value.startsWith('Giriş'))
+  globalThis.confirm=()=>true
+  let bitir
+  const yavas={name:'eski.txt',arrayBuffer:()=>new Promise(resolve=>{bitir=()=>resolve(new TextEncoder().encode('Eski.').buffer)})}
+  const eski=sec(yavas)
+  assert.equal(ui.temizlik.textContent,'Dosya okunuyor…')
+  await sec(new File(['Yeni.'],'yeni.txt'))
+  bitir()
+  await eski
+  assert.equal(ui.metin.value,'Yeni.')
+  const bekleyen=sec(yavas)
+  ui.metin.value=''
+  ui.metin.oninput()
+  bitir()
+  await bekleyen
+  assert.equal(ui.metin.value,'')
+  assert.equal(ui.temizlik.textContent,'')
+  await sec(new File(['a'.repeat(200001)],'uzun.md'))
+  assert.match(ui.temizlik.textContent,/kısaltıldı/)
+  const son=sec(yavas)
   ui.sil.click()
+  bitir()
+  await son
+  assert.notEqual(ui.metin.value,'Eski.')
   assert.equal(kayit.size,0)
 })

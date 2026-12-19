@@ -118,9 +118,9 @@ test('kurgusal makaleden dinleme planına',()=>{
 })
 test('PWA dosya listesi ve PNG boyutları',()=>{
   const sw=readFileSync('docs/sw.js','utf8')
-  assert.match(sw,/makale-sesli-ozet-v1/)
+  assert.match(sw,/makale-sesli-ozet-v2/)
   assert.match(sw,/allSettled/)
-  const dosyalar=readdirSync('docs',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&f.name!=='sw.js').map(f=>f.parentPath.replace('docs','.')+'/'+f.name)
+  const dosyalar=readdirSync('docs',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&f.name!=='sw.js'&&!f.parentPath.endsWith('/vendor')).map(f=>f.parentPath.replace('docs','.')+'/'+f.name)
   assert.deepEqual([...sw.matchAll(/'(\.\/[^']+)'/g)].map(m=>m[1]).sort(),dosyalar.sort())
   for (const i of JSON.parse(readFileSync('docs/manifest.webmanifest')).icons) {
     const veri=readFileSync('docs/'+i.src)
@@ -173,4 +173,31 @@ test('Alt başlık üst bölümde kalır, birleşik başlık türünü alır', (
   const b = bolumle('2. Methods\n2.1. Participants\nWe recruited 40 students.\n3. Results and Discussion\nScores rose.\n4. Discussion and Conclusions\nIt helps.')
   assert.deepEqual(b.map(x => x.tur), ['yontem', 'bulgular', 'tartisma'])
   assert.match(b[0].metin, /Participants/)
+})
+
+test('PDF modülleri ilk istekte saklanır, HTML yanıtları saklanmaz',async()=>{
+  const {runInNewContext}=await import('node:vm')
+  const scope='https://test.invalid/uygulama/'
+  const olaylar={},kayit=new Map()
+  const cache={match:r=>kayit.get(r.url),async put(r,v){kayit.set(r.url,v)}}
+  let tip='text/html; charset=utf-8',istek=0
+  runInNewContext(readFileSync('docs/sw.js','utf8'),{
+    self:{registration:{scope},addEventListener:(ad,fn)=>{olaylar[ad]=fn}},
+    caches:{open:async()=>cache},
+    fetch:async()=>{istek++; return new Response('',{headers:{'Content-Type':tip}})}
+  })
+  function getir(ad) {
+    let yanit
+    olaylar.fetch({request:{url:scope+'lib/vendor/'+ad,method:'GET'},respondWith:p=>{yanit=p}})
+    return yanit
+  }
+  await getir('pdf.min.mjs')
+  assert.equal(kayit.size,0)
+  tip='text/javascript'
+  for (const ad of ['pdf.min.mjs','pdf.worker.min.mjs']) {
+    await getir(ad)
+    await getir(ad)
+  }
+  assert.equal(kayit.size,2)
+  assert.equal(istek,3)
 })

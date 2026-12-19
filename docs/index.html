@@ -14,13 +14,13 @@
 <div id="girdi">
 <h1>Makaleni dinle</h1>
 <p>Türkçe notlarını doğrudan dinle veya kendi Claude hesabınla sınava yönelik bir Türkçe anlatım hazırla.</p>
-<p class="bilgi"><b>Bu araç neyi yapmaz?</b> PDF okumaz, ses dosyası üretmez, makalenin doğruluğunu denetlemez.</p>
+<p class="bilgi"><b>Bu araç neyi yapmaz?</b> Taranmış PDF’ten metin çıkarmaz, ses dosyası üretmez ve makalenin doğruluğunu denetlemez.</p>
 <section>
 <div class="satir"><h2><label for="metin">Makale veya notlar</label></h2>
 <button id="ornek">Örnek makale</button></div>
 <textarea autocomplete="off" spellcheck="false" rows="9" id="metin" placeholder="PDF’ten seçtiğin metni veya ders notlarını buraya yapıştır."></textarea>
 <div class="satir"><button class="ana" id="hazirla">Ön hazırlık →</button>
-<button id="sec">Dosya seç</button><input hidden type="file" id="dosya" accept=".txt,.md"><span>.txt veya .md</span></div>
+<button id="sec">Dosya seç</button><input hidden type="file" id="dosya" accept=".pdf,.docx,.txt,.md"><span>PDF, Word (.docx), .txt veya .md</span></div>
 <p role="status" id="temizlik"></p>
 </section>
 <section id="analiz" hidden>
