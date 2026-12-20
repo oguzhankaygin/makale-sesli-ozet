@@ -1,7 +1,7 @@
-const surum='makale-sesli-ozet-v2'
+const surum='makale-sesli-ozet-v4'
 const dosyalar=['./','./index.html','./stil.css','./app.js','./manifest.webmanifest','./ikon.svg',
   './lib/makale-dosya.js','./lib/temizle.js','./lib/bolumler.js','./lib/analiz.js','./lib/cumle.js',
-  './lib/claude.js','./lib/markdown.js','./lib/ornek.js']
+  './lib/sorular.js','./sinav.js','./lib/claude.js','./lib/markdown.js','./lib/ornek.js']
 const ikonlar=['./192.png','./512.png']
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(surum)

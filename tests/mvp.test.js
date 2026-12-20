@@ -118,7 +118,7 @@ test('kurgusal makaleden dinleme planına',()=>{
 })
 test('PWA dosya listesi ve PNG boyutları',()=>{
   const sw=readFileSync('docs/sw.js','utf8')
-  assert.match(sw,/makale-sesli-ozet-v2/)
+  assert.match(sw,/makale-sesli-ozet-v4/)
   assert.match(sw,/allSettled/)
   const dosyalar=readdirSync('docs',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&f.name!=='sw.js'&&!f.parentPath.endsWith('/vendor')).map(f=>f.parentPath.replace('docs','.')+'/'+f.name)
   assert.deepEqual([...sw.matchAll(/'(\.\/[^']+)'/g)].map(m=>m[1]).sort(),dosyalar.sort())

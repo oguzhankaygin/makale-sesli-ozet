@@ -1,3 +1,4 @@
+import {sinavKur} from './sinav.js'
 import {makaleDosyasiOku,METIN_SINIRI} from './lib/makale-dosya.js'
 import {temizle} from './lib/temizle.js'
 import {bolumle} from './lib/bolumler.js'
@@ -32,9 +33,12 @@ const anahtar='makale-sesli-ozet'
 const hiz=()=>Number(al('hiz').value)
 const dakika=()=>Number(al('sure').value)
 const parca=()=>Number(al('parca').value)
-let okumaSirasi=0, pdf=false
+let panoSirasi=0, okumaSirasi=0, pdf=false
 function sifirla() {
+  panoSirasi++
   okumaSirasi++
+  sinav.temizle()
+  al('ayarlar').hidden=al('dinle').hidden
   al('analiz').hidden=al('claude').hidden=true
   yaz('temizlik','')
   kaynak=''
@@ -56,7 +60,7 @@ al('dosya').onchange=async e=>{
   const sira=++okumaSirasi
   yaz('temizlik','Dosya okunuyor…')
   try {
-    const sonuc=await makaleDosyasiOku(f)
+    const sonuc=await makaleDosyasiOku(f,{sinav:al('mod').checked})
     if (sira!==okumaSirasi) return
     al('metin').value=sonuc.metin
     pdf=sonuc.tur==='pdf'
@@ -73,9 +77,20 @@ al('ornek').onclick=()=>{ pdf=false; al('metin').value=makale; hazirla() }
 al('hazirla').onclick=hazirla
 function hazirla() {
   sifirla()
+  if (al('mod').checked && al('metin').value.length>METIN_SINIRI &&
+      (al('metin').value.length>2*METIN_SINIRI || [...al('metin').value].length>METIN_SINIRI))
+    return yaz('temizlik','Sınav metni 200.000 karakteri aşıyor. Metni bölerek hazırla.')
   // PDF'ten gelen (sonradan düzenlenmiş olsa da) metin, sayı satırlarını koruyan PDF kipinde temizlenir.
-  const t=temizle(al('metin').value,{pdf})
-  kaynak=t.metin
+  const t=temizle(al('metin').value,{pdf,sinav:al('mod').checked})
+  kaynak=t.metin.trim()
+  if (al('mod').checked && !kaynak) return yaz('temizlik','Önce sınav veya ders metnini ekle.')
+  if (al('mod').checked) {
+    oynaticiApi?.durdur()
+    al('dinle').hidden=true
+    al('ayarlar').hidden=false
+    sinav.ac(kaynak)
+    return
+  }
   bolumler=bolumle(kaynak)
   if (!bolumler.length) return yaz('temizlik','Önce makale veya notlarını ekle.')
   yaz('temizlik',pdf ? 'PDF metni temizlendi.' : t.tire+' satır sonu tirelemesi düzeltildi. '+t.tekrar+' tekrarlı satır ve '+t.sayfa+' sayfa numarası kaldırıldı. '+t.harf+' bitişik harf düzeltildi, '+t.birlesen+' satır birleştirildi.')
@@ -120,6 +135,7 @@ function istemHazirla() {
 }
 function kisa() { return encodeURIComponent(parcalar[parca()].toWellFormed()).length<=1800 }
 function parcaGoster() {
+  panoSirasi++
   al('yanit').value=''
   al('istem').hidden=true
   al('istem').value=''
@@ -134,13 +150,17 @@ al('ozet').onclick=()=>{
   git('istemBaslik')
 }
 async function kopyala(s,id,durum) {
+  const sira=++panoSirasi
   try {
     await navigator.clipboard.writeText(s)
+    if (sira!==panoSirasi) return
     al(id).hidden=true
     yaz(durum,'Kopyalandı.')
   } catch {
+    if (sira!==panoSirasi) return
     al(id).hidden=false
     al(id).value=s
+    al(id).focus()
     al(id).select()
     yaz(durum,'Panoya erişilemedi. Seçili metni elle kopyala.')
   }
@@ -177,6 +197,11 @@ const motor={
     sentez.speak(u)
   }
 }
+const sinav=sinavKur({al,yaz,git,ekle,kopyala,motor,hiz,ses:()=>sesler[al('ses').selectedIndex]})
+al('mod').onchange=()=>{
+  if (al('metin').value.trim()) hazirla()
+  else sifirla()
+}
 function sesleriGetir() {
   const tr=v=>/^tr(?:-|_|$)/i.test(v.lang)
   sesler=(window.SpeechSynthesisUtterance && sentez?.getVoices() || []).filter(v=>v.localService).sort((a,b)=>Number(tr(b))-Number(tr(a)))
@@ -185,10 +210,12 @@ function sesleriGetir() {
   if (sesler.some(v=>v.name===sesAdi)) al('ses').value=sesAdi
   const yok=!sesler.some(tr)
   yaz('uyari',yok?'Yerel Türkçe ses bulunamadı. Cihazına Türkçe ses yükle veya aşağıdaki metni oku ya da Markdown olarak indir.':'')
+  sinav.sesDurumu(yok)
   for (const btn of al('kontrol').children) btn.disabled=yok
   ayarla()
 }
 function ayarla() {
+  sinav.ayarla()
   oynaticiApi?.ayarla(hiz(),sesler[al('ses').selectedIndex])
   if (anlatim) {
     yaz('plan','')
@@ -211,8 +238,9 @@ al('sakla').onchange=kaydet
 al('ses').onchange=al('hiz').onchange=()=>{ sesAdi=al('ses').value; ayarla(); kaydet() }
 function yukle(a,odak=true) {
   oynaticiApi?.durdur()
+  panoSirasi++
   anlatim=a
-  al('dinle').hidden=false
+  al('ayarlar').hidden=al('dinle').hidden=false
   al('md').hidden=true
   yaz('cikti','')
   yaz('ad',a.baslik)
@@ -266,7 +294,9 @@ al('indir').onclick=()=>{
 }
 al('yazdir').onclick=()=>window.print()
 al('sil').onclick=()=>{
+  sinav.temizle()
   pdf=false
+  panoSirasi++
   okumaSirasi++
   al('sakla').checked=false
   kaydet()

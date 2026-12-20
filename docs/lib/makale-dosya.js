@@ -12,11 +12,11 @@ export function dosyaTuru(ad = '', mime = '') {
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'docx'})[mime] ?? null;
 }
 
-export function metniTemizle(metin) {
+export function metniTemizle(metin, sinav=false) {
   const temiz = metin.normalize('NFC')
     .replace(/\r\n?/g, '\n')
     .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f­​﻿]/g, '')
-    .replace(/[ \t ]+/g, ' ')
+    .replace(sinav ? / /g : /[ \t ]+/g, ' ')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
   const karakterler = [...temiz.slice(0, 2 * METIN_SINIRI + 1)];
@@ -124,20 +124,28 @@ export async function docxMetni(arabellek) {
 }
 
 // pdf.js getTextContent() öğelerini satırlara dizer.
-export function pdfSayfaMetni(ogeler) {
-  return ogeler.map(oge => (oge.str ?? '') + (oge.hasEOL ? '\n' : '')).join('');
+export function pdfSayfaMetni(ogeler, sinav=false) {
+  let son;
+  return ogeler.map(oge => {
+    const x = oge.transform?.[4];
+    const bosluk = sinav && son != null && x - son > Math.max(5, oge.height * 0.8);
+    if (oge.hasEOL) son = undefined;
+    else if (oge.str?.trim()) son = x + oge.width;
+    return (bosluk ? '\t' : '') + (oge.str ?? '') + (oge.hasEOL ? '\n' : '');
+  }).join('');
 }
 
 const SAYFA_NO = /^(?:(?:page|sayfa)\s+|[-–]\s*)?\d{1,4}(?:\s*(?:[-–]|(?:\/|of|de|den)\s*\d{1,4}))?$/iu;
 
-export function pdfSayfalariBirlestir(sayfalar) {
+export function pdfSayfalariBirlestir(sayfalar, sinav=false) {
   const satirlar = sayfalar.map(sayfa => sayfa.normalize('NFC').split(/\r?\n/)
-    .map(satir => satir.trim().replace(/\s+/gu, ' ')).filter(Boolean));
+    .map(satir => sinav ? satir.trim() : satir.trim().replace(/\s+/gu, ' ')).filter(Boolean));
   // Üst/alt bilgi adayı yalnızca yeterince uzun sayfaların ilk ve son iki satırıdır;
   // üst ve alt bilgi ayrı sayılır, gövde ve kısa sayfalar olduğu gibi korunur.
   const KENAR = 2;
   const uygun = sayfa => sayfa.length >= 6;
   const aday = satir => {
+    if (sinav && /^(?:\d+\s*\/\s*\d+$|S(?:oru)?\s*\d+|[A-E][.)]|\([A-E]\)|[IV]+[.)]|\d+[.)])/i.test(satir)) return false;
     if (satir.length > 80 || gorselBasligi(satir)) return false;
     const baslik = baslikBul(satir);
     return !baslik || (baslik.tur === 'diger' && !baslik.alt && !baslik.ek);
@@ -171,13 +179,18 @@ export function pdfSayfalariBirlestir(sayfalar) {
     });
   });
   const sayfaNoMu = (satir, s) => {
+    if (sinav && /^\d+\s*\/\s*\d+$/.test(satir)) return false;
     const n = sayiDegeri(satir);
     if (n !== null) return (farklar.get(n - s) ?? 0) >= Math.max(2, Math.ceil(uygunSayisi / 2));
     return /[\p{L}\/]/u.test(satir) && SAYFA_NO.test(satir);
   };
   const temiz = satirlar.flatMap((sayfa, s) => {
     if (!uygun(sayfa)) return sayfa;
-    const atilir = (i, bolge, sinir = esik) => sayfaNoMu(sayfa[i], s) || (bolge.get(sayfa[i]) ?? 0) >= sinir;
+    const atilir = (i, bolge, sinir = esik) => {
+      const onceki = i ? sayfa[i-1] : satirlar[s-1]?.at(-1);
+      if (sinav && /^(?:[A-E][.)]|\([A-E]\)|[IV]+[.)])$/i.test(onceki)) return false;
+      return sayfaNoMu(sayfa[i], s) || (bolge.get(sayfa[i]) ?? 0) >= sinir;
+    };
     // Dış satır doğrulanmış sayfa numarasıysa iç satırın tekrarı daha az sayfada yeterlidir (kısa belgeler).
     const icSinir = i => sayfaNoMu(sayfa[i], s) ? Math.max(2, Math.ceil(uygunSayisi / 2)) : esik;
     const son = sayfa.length - 1;
@@ -186,11 +199,11 @@ export function pdfSayfalariBirlestir(sayfalar) {
     if (atilir(son, alt)) { at.add(son); if (atilir(son - 1, alt, icSinir(son))) at.add(son - 1); }
     return sayfa.filter((_, i) => !at.has(i));
   });
-  return temizle(temiz.join('\n'), {pdf:true}).metin;
+  return temizle(temiz.join('\n'), {pdf:true,sinav}).metin;
 }
 
 let pdfjs;
-async function pdfMetni(arabellek) {
+async function pdfMetni(arabellek, sinav) {
   pdfjs ??= await import('./vendor/pdf.min.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.min.mjs', import.meta.url).href;
   const yukleme = pdfjs.getDocument({ data: new Uint8Array(arabellek), isEvalSupported: false });
@@ -199,15 +212,15 @@ async function pdfMetni(arabellek) {
     const sayfalar = [];
     for (let i = 1; i <= Math.min(belge.numPages, PDF_SAYFA_SINIRI); i++) {
       const sayfa = await belge.getPage(i);
-      sayfalar.push(pdfSayfaMetni((await sayfa.getTextContent()).items));
+      sayfalar.push(pdfSayfaMetni((await sayfa.getTextContent()).items, sinav));
     }
-    return { ham: pdfSayfalariBirlestir(sayfalar), atlananSayfa: Math.max(0, belge.numPages - PDF_SAYFA_SINIRI) };
+    return { ham: pdfSayfalariBirlestir(sayfalar, sinav), atlananSayfa: Math.max(0, belge.numPages - PDF_SAYFA_SINIRI) };
   } finally {
     await yukleme.destroy();
   }
 }
 
-export async function makaleDosyasiOku(dosya) {
+export async function makaleDosyasiOku(dosya, {sinav=false}={}) {
   const tur = dosyaTuru(dosya.name, dosya.type);
   if (/\.doc$/i.test(dosya.name)) throw new Error('Eski .doc biçimi desteklenmiyor. Dosyayı .docx olarak kaydedin.');
   if (!tur) throw new Error('Yalnızca .pdf, .docx, .txt veya .md dosyası açılabilir.');
@@ -224,14 +237,14 @@ export async function makaleDosyasiOku(dosya) {
   else if (tur === 'docx') ham = await docxMetni(arabellek);
   else {
     try {
-      ({ ham, atlananSayfa } = await pdfMetni(arabellek));
+      ({ ham, atlananSayfa } = await pdfMetni(arabellek, sinav));
     } catch (hata) {
       throw new Error(hata?.name === 'PasswordException'
         ? 'PDF parola korumalı. Parolasız bir kopya açın veya metni yapıştırın.'
         : 'PDF okunamadı. Metni kopyalayıp yapıştırın.');
     }
   }
-  const sonuc = metniTemizle(ham);
+  const sonuc = metniTemizle(ham, sinav);
   if (!sonuc.metin) {
     throw new Error(tur === 'pdf'
       ? 'PDF’te seçilebilir metin bulunamadı (taranmış görüntü olabilir). Metni elle yazın veya yapıştırın.'

@@ -24,7 +24,8 @@ textarea::placeholder{color:var(--ton)}
 :focus-visible{outline:3px solid var(--vurgu);outline-offset:3px}
 label{display:block;max-width:100%;padding:.3rem 0}
 input{width:1.15rem;height:1.15rem;vertical-align:middle}
-p:empty{display:none}
+p:empty:not([role=status]){display:none}
+p[role=status]:empty{margin:0}
 #kontrol,progress,#okuma,#ad{margin:1rem 0}
 progress{width:100%}
 #okuma{max-height:48vh;overflow:auto;border-block:1px solid var(--cizgi);padding:1rem 0;font:1.18rem/1.7 Georgia,serif}
@@ -33,7 +34,20 @@ progress{width:100%}
 [role=status]{font-weight:550}
 footer{padding:1rem 0}
 @media print{
-header,footer,#girdi,#dinle>*:not(#ad,#okuma,#plan,h3){display:none}
+header,footer,#girdi,#ayarlar,#dinle>*:not(#ad,#okuma,#plan,h3){display:none}
 main,section,#okuma{width:100%;margin:0;border:0;padding:0;max-height:none;overflow:visible}
 .aktif{background:none}
 }
+#sinav a{color:var(--vurgu)}
+#sinav details{margin-top:1rem}
+#sorular section{font-size:1.1rem}
+#sorular p,#sorular li{white-space:pre-wrap}
+#sorular fieldset{border:0;padding:0;margin:1rem 0}
+#sorular legend{font-weight:bold}
+#sorular ul{list-style:none;padding:0;margin:.4rem 0}
+#sorular label{padding:.65rem .25rem;border-top:1px solid var(--cizgi)}
+#sorular label:has(:checked){background:var(--zemin);font-weight:bold}
+#sorular table{width:100%;border-collapse:collapse;margin:1rem 0}
+#sorular th,#sorular td{border:1px solid var(--cizgi);padding:.4rem;text-align:left}
+.tablo{overflow:auto}
+#sorular h3{scroll-margin-top:1rem}

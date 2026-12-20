@@ -19,13 +19,33 @@ Dosya sınırı 20 MB’tır. Word belgesinin açılmış ana XML içeriği de e
 
 PDF.js 4.10.38 ([Apache-2.0 lisansı](docs/lib/vendor/pdfjs-LICENSE)) ilk PDF açılışında yüklenir. İlk kullanımda çevrimiçi ol. Tarayıcı iki modülü de önbelleğe aldıktan sonra PDF’leri çevrimdışı açabilirsin.
 
-**Ön hazırlık** satır sonu tirelerini, bitişik harfleri, sayfa numaralarını, en az üç kez tekrarlanan kısa satırları ve satır kırılmalarını temizler. PDF’te sayfa numarası ve tekrarlı üst/alt bilgi yalnızca en az altı satırlı sayfaların ilk ve son ikişer satırında aranır.
+Makale modunda **Ön hazırlık** satır sonu tirelerini, bitişik harfleri, sayfa numaralarını, en az üç kez tekrarlanan kısa satırları ve satır kırılmalarını temizler. PDF’te sayfa numarası ve tekrarlı üst/alt bilgi yalnızca en az altı satırlı sayfaların ilk ve son ikişer satırında aranır.
 
 - **Claude’suz dinle** seçili bölümleri olduğu gibi okur. Bu yol çeviri veya otomatik özet üretmez.
 - **Claude ile özetle** altında süreyi ve düzeyi seç. Beş dakika için yaklaşık 700, sekiz dakika için yaklaşık 1.100 sözcük hedeflenir. İstemi gözden geçirmek için panoya kopyalayabilirsin.
 - **Claude’da aç** kısa istemi adresin sorgu alanıyla gönderir. Bu adres tarayıcı geçmişinde kalabilir. Uzun istem panoya kopyalanır ve boş bir Claude sayfası açılır. Oraya kendin yapıştır. Pano engellenirse uygulamadaki seçilebilir metni kullan. Hesabının kullanım koşulları ve limitleri geçerlidir.
 - Birden çok parça varsa her biri için ayrı istem ve yanıt kullan. Parçayı seç, yanıtını yapıştır ve doğrula. Aynı parçaya tekrar yanıt girersen eskisi değişir. Tümü tamamlanınca anlatım parça sırasına göre birleştirilir. Bölüm, süre veya düzey değişikliği taslak parçaları sıfırlar.
 - Yanıt doğrulaması JSON yapısını, uzunluğu ve kısa alıntıların temizlenmiş kaynakta bulunmasını kontrol eder. Geçersiz öğeleri atar ve sayısını gösterir. Bir alıntının bulunması yorumun doğru olduğunu kanıtlamaz. Sınav için önemli bilgileri makaleyle karşılaştır.
+
+## Erişilebilir sınav ve ders belgesi
+
+1. **Sınav modu** anahtarını dosya seçmeden önce aç. Makale modunda açtığın dosyanın satır ve sütun aralıklarını korumak için dosyayı yeniden seç. Metin yapıştırırsan **Ön hazırlık** düğmesine bas.
+2. Soru başlıkları arasında ekran okuyucuyla gez. **Soruyu oku** kökü ve öncülleri, **Şıkları oku** seçenekleri seslendirir. **Tekrar oku** o soruda son seçilen kısmı baştan okur. Ses ve hız ayarları ortaktır.
+3. Odak soru içindeyken Alt+1 ile soruyu, Alt+2 ile şıkları, Alt+3 ile son kısmı dinle. Alt+4 sonraki soru başlığına gider. Alt+0 okumayı durdurur. Tarayıcı veya yardımcı teknoloji tuşları yakalarsa aynı işlemler için düğmeleri kullan.
+4. Şıkları ok tuşlarıyla işaretle. Belge sonunda eşleşen bir cevap anahtarı varsa **Cevaplarımı kontrol et** ile sonucu öğren. İşaretler yalnızca bellekte kalır ve metni yeniden hazırladığında silinir. HTML ve Markdown indirmeleri işaretlerini ve ayrılan cevap anahtarını içermez.
+5. Ders notlarında sekme veya en az iki boşlukla ayrılan, aynı sütun sayısına sahip ardışık satırlar tablo sayılır. İlk satırda harf bulunmalıdır ve bu satır sütun başlığıdır. 64 sütunu, 20.000 hücreyi veya bir metin parçasında bir milyon karakterlik başlık tekrarını aşan tablolar düz metin kalır. Yanlış yorumlanırsa tablo seçimini kapat. **Matematik işaretlerini Türkçe oku** yalnızca uygulamanın ses kuyruğunu değiştirir. Karmaşık formüller ve çok sütunlu PDF’lerde sırayı kaynaktan denetle.
+
+Temsilî giriş
+
+```text
+1. x^2 = 4 ise x’in pozitif değeri nedir?
+A) 1 B) 2 C) 3 D) 4 E) 5
+Cevap anahtarı: 1-B
+```
+
+Sınav modunda yapıştırılan metin için sınır 200.000 karakterdir. Satır sonları ve sayılar korunur, “Sayfa 2” gibi açık sayfa etiketleri temizlenir. 2.000’den fazla soru başlangıcı varsa metin düz gösterilir. Yinelenen soru numaraları ve çelişen anahtarlar puanlanmaz.
+
+Her soruyu yeni satırda başlat. Ayrıştırıcı `1.`, `1)`, `Soru 1`, `S1.` gibi numaraları ve A’dan başlayan sıralı şıkları arar. Tanıyamadığı bölümleri düz metin olarak bırakır. İstersen **Claude ile yapılandır** bölümünden istemi kopyala, **Claude’da aç** ile boş sohbet açıp kendin yapıştır. JSON doğrulaması kökü veya herhangi bir şıkkı kaynakta birebir bulunmayan soruyu atar. JSON sınırı 2.000.000 UTF-16 birimi ve 2.000 sorudur. Kabul edilen sorular görünümün yerini alır ve işaretler silinir. Yalnızca ilk ayrımla numarası, kökü ve şık sırası eşleşen sorular kontrol edilir. Metin eşleşmesi soru numarasını, şık sırasını veya eksiksizliği garanti etmez. Özgün görünüme dönmek için yeniden **Ön hazırlık** yap.
 
 ## Gizlilik ve çevrimdışı kullanım
 
@@ -41,6 +61,8 @@ Kaynak, istemler ve yanıtlar bellekte işlenir. **Bu cihazda sakla** açıkken 
 - Bölüm, terim, metin içi atıf ve kaynak sayısı kurallarla tahmin edilir. Sütunlu PDF, satıra taşan kaynaklar, tekrar eden gerçek içerik veya sıra dışı başlıklar hataya yol açabilir. Kaynakta gerekirse satırları düzeltip yeniden hazırla.
 
 ## Gerekli bilgiler
+
+- Gerçek ekran okuyucularla (NVDA, TalkBack ve VoiceOver) soru başlıkları, odak sırası, şık işaretleme, tablo okuma, kısayollar ve indirilen belgeler denenmeli. Bir engelli öğrenci biriminden kullanım ve erişilebilirlik geri bildirimi alınmalı.
 
 - Kullanıcıdan istenen: gerçek bir telefonda (Android Chrome ve iPhone Safari) Türkçe sesin bulunup bulunmadığını ve uzun bölümlerin kesilmeden okunduğunu deneyip bildirin; geliştirme ortamında yalnızca sahte ses motoruyla denendi.
 - GitHub Pages yayın kaynağı ana dalın `docs/` dizinidir. Derleme gerekmez. ES modülleri ve servis çalışanı için HTTPS veya yerel geliştirmede localhost kullan. Dosyayı doğrudan açmak yeterli değildir.

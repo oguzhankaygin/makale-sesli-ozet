@@ -16,8 +16,10 @@
 <p>Türkçe notlarını doğrudan dinle veya kendi Claude hesabınla sınava yönelik bir Türkçe anlatım hazırla.</p>
 <p class="bilgi"><b>Bu araç neyi yapmaz?</b> Taranmış PDF’ten metin çıkarmaz, ses dosyası üretmez ve makalenin doğruluğunu denetlemez.</p>
 <section>
-<div class="satir"><h2><label for="metin">Makale veya notlar</label></h2>
+<div class="satir"><h2><label for="metin">Makale, ders notu veya sınav</label></h2>
 <button id="ornek">Örnek makale</button></div>
+<label><input id="mod" type="checkbox" role="switch"> Sınav modu</label>
+<p class="bilgi">Yeniden hazırlamak veya modu değiştirmek işaretlerini siler. Soru ve tablolar için dosya seçmeden önce sınav modunu aç. Metin yapıştırdıysan Ön hazırlık düğmesine bas.</p>
 <textarea autocomplete="off" spellcheck="false" rows="9" id="metin" placeholder="PDF’ten seçtiğin metni veya ders notlarını buraya yapıştır."></textarea>
 <div class="satir"><button class="ana" id="hazirla">Ön hazırlık →</button>
 <button id="sec">Dosya seç</button><input hidden type="file" id="dosya" accept=".pdf,.docx,.txt,.md"><span>PDF, Word (.docx), .txt veya .md</span></div>
@@ -50,11 +52,34 @@
 <p role="status" id="sonuc"></p>
 </section>
 </div>
-<section hidden id="dinle">
-<h2 id="ad" tabindex="-1"></h2>
-<p id="uyari" role="status"></p>
+<div id="ayarlar" hidden><p id="uyari" role="status"></p>
 <div class="satir"><label>Ses <select id="ses"></select></label>
 <label>Hız <select id="hiz"><option>0.75</option><option selected>1</option><option>1.25</option><option>1.5</option></select> ×</label></div>
+</div>
+<div id="sinav" hidden>
+<section>
+<h2 id="sinavBaslik" tabindex="-1">Sınav ve ders belgesi</h2>
+<p role="status" id="ozetBilgi"></p>
+<label><input type="checkbox" id="tablo" checked> Hizalı satırları tablo olarak yorumla</label>
+<label><input type="checkbox" id="mat"> Matematik işaretlerini Türkçe oku</label>
+<p>Başlıklarla gez. Soru içindeyken Alt+1 soruyu, Alt+2 şıkları, Alt+3 son seçtiğin kısmı tekrar okur. Alt+4 sonraki soruya geçer. Alt+0 okumayı durdurur.</p>
+<div class="satir"><button id="kes">Durdur</button><button id="htmlIndir">HTML indir</button><button id="mdIndir">Markdown indir</button></div>
+<p role="status" id="sesDurum"></p>
+<details id="yardim"><summary>Claude ile yapılandır</summary>
+<p>Yalnızca paylaşma iznin olan belgeyi gönder. İstemi kopyala ve Claude’a kendin yapıştır. Eşleşen metinlerin doğru sırada olduğunu kaynaktan kontrol et. Kabul edilen sorular mevcut görünümün yerini alır ve işaretlerin silinir.</p>
+<div class="satir"><button id="istemAl">İstemi kopyala</button><a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude’da aç ↗</a></div>
+<p role="status" id="sinavPano"></p>
+<textarea id="sinavIstem" hidden readonly aria-label="Sınav istemi" autocomplete="off"></textarea>
+<label for="json">Claude yanıtı (JSON)</label><textarea id="json" rows="5" autocomplete="off" spellcheck="false"></textarea>
+<button id="uygula">Yanıtı doğrula</button><p role="status" id="bildir"></p>
+</details>
+</section>
+<div id="sorular"></div>
+<button id="kontrolEt">Cevaplarımı kontrol et</button>
+<p role="status" id="puan"></p>
+</div>
+<section hidden id="dinle">
+<h2 id="ad" tabindex="-1"></h2>
 <div class="satir" id="kontrol">
 <button id="geri">← Önceki</button><button class="ana" id="oynat">Oynat</button>
 <button id="bekle">Duraklat</button><button id="dur">Durdur</button><button id="ileri">Sonraki →</button></div>

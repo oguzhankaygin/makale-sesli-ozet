@@ -11,6 +11,7 @@ class Alan {
   replaceChildren(){ this.children=[] }
   focus(){}
   select(){}
+  setAttribute(k,v){ this[k]=v }
   scrollIntoView(){}
   getBoundingClientRect(){ return {top:0} }
   click(){ this.onclick() }
@@ -96,6 +97,56 @@ test('arayüz bağlantıları, yerel ses, pano yedeği ve saklama izni',async()=
   assert.equal(ui.temizlik.textContent,'')
   await sec(new File(['a'.repeat(200001)],'uzun.md'))
   assert.match(ui.temizlik.textContent,/kısaltıldı/)
+  ui.mod.checked=true
+  ui.mat.checked=true
+  ui.metin.value='1. x^2 A) 4 B) 5\nCevap anahtarı: 1-A'
+  const once=[...kayit.values()][0]
+  ui.mod.onchange()
+  const soru=ui.sorular.children[0]
+  const [,kok,cubuk,grup]=soru.children
+  cubuk.children[0].click()
+  assert.equal(ses.text,'x kare')
+  assert.equal(kok.textContent,'x^2')
+  soru.onkeydown({altKey:true,key:'2',preventDefault(){}})
+  assert.match(ses.text,/A şıkkı, 4/)
+  cubuk.children[2].click()
+  assert.match(ses.text,/A şıkkı, 4/)
+  grup.children[1].children[0].children[0].children[0].onchange()
+  ui.kontrolEt.click()
+  assert.match(ui.puan.textContent,/Soru 1 doğru/)
+  assert.equal([...kayit.values()][0],once)
+  ui.tablo.onchange()
+  ui.sorular.children[0].children[2].children[2].click()
+  assert.match(ses.text,/A şıkkı, 4/)
+  ui.json.value=JSON.stringify({sorular:[{no:1,kok:'x^2',siklar:['5','4']}]})
+  ui.uygula.click()
+  assert.equal(ui.kontrolEt.hidden,true)
+  assert.equal(ui.puan.textContent,'')
+  assert.match(ui.ozetBilgi.textContent,/0 soru için/)
+  ui.tablo.checked=true
+  ui.metin.value='1. Ne? A) Yıl  İl\n2025  İzmir\nB) Yok'
+  ui.hazirla.click()
+  const liste=ui.sorular.children[0].children[3].children[1]
+  assert.equal(liste.role,'list')
+  const [etiket,detay]=liste.children[0].children
+  assert.equal(etiket.children[0]['aria-describedby'],detay.id)
+  assert.equal(detay.children[0].tabIndex,0)
+  assert.equal(detay.children[0].role,'region')
+  let reddet
+  navigator.clipboard={writeText:()=>new Promise((_,reject)=>{reddet=reject})}
+  const pano=ui.istemAl.onclick()
+  ui.metin.value='Yeni belge'
+  ui.hazirla.click()
+  reddet()
+  await pano
+  assert.equal(ui.sinavIstem.value,'')
+  assert.equal(ui.sinavIstem.hidden,true)
+  ui.metin.value=' '.repeat(5)
+  ui.hazirla.click()
+  assert.match(ui.temizlik.textContent,/sınav veya ders/)
+  ui.metin.value='a'.repeat(200001)
+  ui.hazirla.click()
+  assert.match(ui.temizlik.textContent,/bölerek/)
   const son=sec(yavas)
   ui.sil.click()
   bitir()
